@@ -156,6 +156,16 @@ class AdminPdfControllerCore extends AdminController
         }
 
         $this->generatePDF($supply_order, PDF::TEMPLATE_SUPPLY_ORDER_FORM);
+    }  
+
+    public function processGeneratePaymentReceipt()
+    {
+        if (!Tools::isSubmit('id_order')) {
+            die(Tools::displayError('The order ID is missing.'));
+        }elseif(!Validate::isLoadedObject($objOrder = new Order((int)Tools::getValue('id_order')))){
+            die(Tools::displayError('The order cannot be found within your database.'));
+        }
+        $this->generatePDF($objOrder, PDF::TEMPLATE_PAYMENT_RECEIPT);
     }
 
     public function generateDeliverySlipPDFByIdOrder($id_order)
