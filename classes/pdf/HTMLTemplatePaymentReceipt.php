@@ -75,24 +75,52 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
             $delivery_address = new Address((int)$this->order->id_address_delivery);
             $formatted_delivery_address = AddressFormat::generateAddress($delivery_address, array(), '<br />', ' ');
         }
+        
+        $formattedHotelAddress = '';
+        if (Module::isInstalled('hotelreservationsystem')) {
+            if ($idHotel = HotelBookingDetail::getIdHotelByIdOrder($this->order->id)) {
+                $objHotelBranchInfo = new HotelBranchInformation((int) $idHotel, Context::getContext()->language->id);
+                $invoiceAddressPatternRules['avoid'][] = 'lastname';
+                if ($idHotelAddress = $objHotelBranchInfo->getHotelIdAddress()) {
+                    $objHotelAddress = new Address((int) $idHotelAddress);
+                    $objHotelAddress->firstname = $objHotelBranchInfo->hotel_name;
+                    $formattedHotelAddress = AddressFormat::generateAddress($objHotelAddress, $invoiceAddressPatternRules, '<br />', ' ');
+                }
+            }
+        }
+        $id_order_payment = (int) Tools::getValue('id_order_payment');
         $customer = new Customer((int)$this->order->id_customer);
-        $paymentList = $this->order->getOrderPaymentsDetail();
+        $paymentList = $this->order->getOrderPayments();
+        
+        if($id_order_payment){
+            $paymentList = array_filter($paymentList, function ($payment) use ($id_order_payment) {
+                if ($id_order_payment) {
+                    return $payment->id == $id_order_payment;
+                }
+                return true;
+            });
+        }
+        foreach ($paymentList as &$payment) {
+            $payment->payment_type = $this->getPaymentType($payment->payment_type);
+        }
         $this->smarty->assign(array(
             'order' => $this->order,
             'order_slip' => $this->order_slip,
-            'paymentList' => $paymentList,
+            'payment_list' => $paymentList,
             'delivery_address' => $formatted_delivery_address,
             'invoice_address' => $formatted_invoice_address,
             'addresses' => array('invoice' => $invoice_address, 'delivery' => $delivery_address),
-            'customer' => $customer
+            'customer' => $customer,
+            'hotel_address' => $formattedHotelAddress
         ));
         $tpls = array(
-            'style_tab' => $this->smarty->fetch($this->getTemplate('invoice.style-tab')),
-            'addresses_tab' => $this->smarty->fetch($this->getTemplate('invoice.addresses-tab')),
-            'summary_tab' => $this->smarty->fetch($this->getTemplate('order-slip.summary-tab')),
+            'style_tab' => $this->smarty->fetch($this->getTemplate('receipt.style-tab')),
+            'addresses_tab' => $this->smarty->fetch($this->getTemplate('receipt.addresses-tab')),
+            'payment_info_tab' => $this->smarty->fetch($this->getTemplate('receipt.payment-info-tab')),
         );
         $this->smarty->assign($tpls);
-        return $this->smarty->fetch($this->getTemplate('payment-receipt'));
+        $html = $this->smarty->fetch($this->getTemplate('payment-receipt'));
+        return($html);
     }
 
     public function getFilename()
@@ -103,5 +131,25 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
     public function getBulkFilename()
     {
         return 'payment-receipts.pdf';
+    }
+
+    protected function getPaymentType($paymentType = null)
+    {
+        $paymentTypeName = null;
+        switch ($paymentType) {
+            case OrderPayment::PAYMENT_TYPE_PAY_AT_HOTEL:
+                $paymentTypeName = HTMLTemplatePaymentReceipt::l('Pay at hotel');
+                break;
+            case OrderPayment::PAYMENT_TYPE_ONLINE:
+                $paymentTypeName = HTMLTemplatePaymentReceipt::l('Online');
+                break;
+            case OrderPayment::PAYMENT_TYPE_REMOTE_PAYMENT:
+                $paymentTypeName = HTMLTemplatePaymentReceipt::l('Remote payment');
+                break;
+            default:
+                $paymentTypeName = null;
+                break;
+        }
+        return $paymentTypeName;
     }
 }

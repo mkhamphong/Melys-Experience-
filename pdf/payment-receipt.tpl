@@ -27,7 +27,7 @@
 
 
 <table width="100%" id="body" border="0" cellpadding="0" cellspacing="0" style="margin:0;">
-	<!-- Invoicing -->
+	<!-- Receipt -->
 	<tr>
 		<td colspan="12">
 
@@ -40,19 +40,16 @@
 		<td colspan="12" height="30">&nbsp;</td>
 	</tr>
 
-	<!-- TVA Info -->
+	<!-- Payment Info -->
 	<tr>
 		<td colspan="12">
-
-			{$summary_tab}
-
+			{$payment_info_tab}
 		</td>
 	</tr>
 
 	<tr>
 		<td colspan="12" height="20">&nbsp;</td>
 	</tr>
-
 
 	<!-- Hook -->
 	{if isset($HOOK_DISPLAY_PDF)}
