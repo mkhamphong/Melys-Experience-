@@ -64,6 +64,23 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
         return $this->smarty->fetch($this->getTemplate('header'));
     }
 
+     public function getFooter()
+    {
+        $shop_address = $this->getShopAddress();
+
+        $id_shop = (int)$this->shop->id;
+
+        $this->smarty->assign(array(
+           // 'available_in_your_account' => $this->available_in_your_account,
+            'shop_address' => $shop_address,
+            'shop_fax' => Configuration::get('PS_SHOP_FAX', null, null, $id_shop),
+            'shop_phone' => Configuration::get('PS_SHOP_PHONE', null, null, $id_shop),
+            'shop_email' => Configuration::get('PS_SHOP_EMAIL', null, null, $id_shop),
+            'free_text' => Configuration::get('PS_PAYMENT_RECEIPTS_FREE_TEXT', (int)Context::getContext()->language->id, null, $id_shop)
+        ));
+
+        return $this->smarty->fetch($this->getTemplate('footer'));
+    }
 
     public function getContent()
     {   
@@ -103,6 +120,9 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
         foreach ($paymentList as &$payment) {
             $payment->payment_type = $this->getPaymentType($payment->payment_type);
         }
+
+        $legal_free_text = Configuration::get('PS_PAYMENT_RECEIPTS_LEGAL_FREE_TEXT', (int)Context::getContext()->language->id, null, (int)$this->order->id_shop);
+
         $this->smarty->assign(array(
             'order' => $this->order,
             'order_slip' => $this->order_slip,
@@ -111,7 +131,8 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
             'invoice_address' => $formatted_invoice_address,
             'addresses' => array('invoice' => $invoice_address, 'delivery' => $delivery_address),
             'customer' => $customer,
-            'hotel_address' => $formattedHotelAddress
+            'hotel_address' => $formattedHotelAddress,
+            'legal_free_text' => $legal_free_text,
         ));
         $tpls = array(
             'style_tab' => $this->smarty->fetch($this->getTemplate('receipt.style-tab')),

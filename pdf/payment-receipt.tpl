@@ -50,7 +50,19 @@
 	<tr>
 		<td colspan="12" height="20">&nbsp;</td>
 	</tr>
+	<tr>
+		<td colspan="12" class="left small">
 
+			<table>
+				<tr>
+					<td>
+						<p>{$legal_free_text|escape:'html':'UTF-8'|nl2br}</p>
+					</td>
+				</tr>
+			</table>
+
+		</td>
+	</tr>
 	<!-- Hook -->
 	{if isset($HOOK_DISPLAY_PDF)}
 	<tr>
