@@ -78,7 +78,7 @@ class AdminPaymentReceiptsControllerCore extends AdminControllerCore
                         'size' => 50,
                         'type' => 'textLang',
                     ),
-                    'PS_PAYMENT_RECEIPTS_PDF_USE_CACHE' => array(
+                    'PS_PDF_USE_CACHE' => array(
                         'title' => $this->l('Use the disk as cache for PDF receipts'),
                         'desc' => $this->l('Saves memory but slows down the PDF generation.'),
                         'validation' => 'isBool',
