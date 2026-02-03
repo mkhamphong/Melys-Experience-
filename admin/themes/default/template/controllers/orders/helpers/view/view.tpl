@@ -419,7 +419,7 @@
                 <div id="form_add_payment_panel" class="panel">
                     <div class="panel-heading">
                         <i class="icon-credit-card"></i> &nbsp;{l s="Payment"} <span class="badge">{$order->getOrderPayments()|@count}</span>
-                        {if count($order->getOrderPayments()) > 0}
+                        {if count($order->getOrderPayments()) > 0 && $receipt_management_active}
                             <a target="_blank" id="view_payment_details" class="btn btn-primary pull-right " href="{$link->getAdminLink('AdminPdf')}&submitAction=generatePaymentReceipt&id_order={$order->id}&id_order_payment=0">
                                 <i class="icon-file-text"></i> {l s='View Payments '}
                             </a>
@@ -468,9 +468,11 @@
                                             <td>{$payment['transaction_id']|escape:'html':'UTF-8'}</td>
                                             <td>{displayPrice price=$payment['real_paid_amount'] currency=$payment['id_currency']}</td>
                                             <td>{if isset($payment['invoice_number'])}{$payment['invoice_number']}{else}--{/if}</td>
-                                            <td class="actions">
-                                                <a target="_blank" class="btn btn-default" href="{$link->getAdminLink('AdminPdf')}&submitAction=generatePaymentReceipt&id_order={$order->id}&id_order_payment={$payment['id_order_payment']}"><i class="icon-file-text"></i> {l s='View'}</a>
-                                            </td>
+                                            {if isset($receipt_management_active) && $receipt_management_active}
+                                                <td class="actions">
+                                                    <a target="_blank" class="btn btn-default" href="{$link->getAdminLink('AdminPdf')}&submitAction=generatePaymentReceipt&id_order={$order->id}&id_order_payment={$payment['id_order_payment']}"><i class="icon-file-text"></i> {l s='View'}</a>
+                                                </td>
+                                            {/if}
                                             <td class="actions">
                                                 <a class="open_payment_information btn btn-default" href="#" data-card_number="{if $payment['card_number']}{$payment['card_number']}{else}{l s='Not defined'}{/if}"  data-card_brand="{if $payment['card_brand']}{$payment['card_brand']}{else}{l s='Not defined'}{/if}"  data-card_expiration="{if $payment['card_expiration']}{$payment['card_expiration']}{else}{l s='Not defined'}{/if}"  data-card_holder="{if $payment['card_holder']}{$payment['card_holder']}{else}{l s='Not defined'}{/if}" data-payment_date="{if $payment['date_add']}{$payment['date_add']}{else}{l s='Not defined'}{/if}" data-payment_method="{if $payment['payment_method']}{$payment['payment_method']}{else}{l s='Not defined'}{/if}" data-payment_source="{if $payment_types[$payment['payment_type']]['name']}{$payment_types[$payment['payment_type']]['name']}{else}{l s='Not defined'}{/if}" data-transaction_id="{if $payment['transaction_id']}{$payment['transaction_id']}{else}{l s='Not defined'}{/if}" data-amount="{if $payment['amount']}{displayPrice currency={$payment['id_currency']} price={$payment['amount']}}{else}{l s='Not defined'}{/if}" data-invoice_number="{if isset($payment['invoice_number']) && $payment['invoice_number']}{$payment['invoice_number']}{else}{l s='Not defined'}{/if}"><i class="icon-search"></i> {l s='Details'}</a>
                                             </td>
