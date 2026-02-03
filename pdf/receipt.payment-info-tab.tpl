@@ -27,13 +27,14 @@
 	<table class="bordered-table" width="100%" cellpadding="4" cellspacing="0">
 		<thead>
             <tr>
-                <th class="header" colspan="4">{l s='Payment Details' pdf='true'}</th>
+                <th class="header" colspan="5">{l s='Payment Details' pdf='true'}</th>
 			</tr>
 			<tr>
+                <th class="product header small">{l s='Payment Date' pdf='true'}</th>
+                <th class="product header small">{l s='Payment Method' pdf='true'}</th>
+                <th class="product header small">{l s='Payment Type' pdf='true'}</th>
                 <th class="product header small">{l s='Transaction ID' pdf='true'}</th>
-				<th class="product header small">{l s='Payment Method' pdf='true'}</th>
-				<th class="product header small">{l s='Payment Type' pdf='true'}</th>
-				<th class="product header small">{l s='Amount' pdf='true'}</th>
+                <th class="product header small">{l s='Amount' pdf='true'}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -41,13 +42,16 @@
                     {cycle values=["color_line_even", "color_line_odd"] assign=bgcolor_class}
                     <tr class="white  {$bgcolor_class}">
                         <td class="product center">
-                            {$payment->transaction_id}
+                            {dateFormat date=$payment->date_add full=true}
                         </td>
                         <td class="product center">
                             {$payment->payment_method}
                         </td>
                         <td class="product center">
                             {$payment->payment_type}
+                        </td>
+                        <td class="product center">
+                            {$payment->transaction_id}
                         </td>
                         <td class="product center">
                             {displayPrice currency=$order->id_currency price=$payment->amount}
