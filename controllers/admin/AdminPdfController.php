@@ -93,7 +93,6 @@ class AdminPdfControllerCore extends AdminController
     public function processGenerateInvoicesPDF()
     {
         $order_invoice_collection = OrderInvoice::getByDateInterval(Tools::getValue('date_from'), Tools::getValue('date_to'));
-
         if (!count($order_invoice_collection)) {
             die(Tools::displayError('No invoice was found.'));
         }
@@ -159,15 +158,29 @@ class AdminPdfControllerCore extends AdminController
 
     public function processGeneratePaymentReceipt()
     {
-        if (!Tools::isSubmit('id_order_payment')) {
-            die(Tools::displayError('The order payment ID is missing.'));
+        $idOrderPayment = (int) Tools::getValue('id_order_payment');
+        $idOrder        = (int) Tools::getValue('id_order');
+
+        if ($idOrderPayment <= 0 && $idOrder <= 0) {
+            die(Tools::displayError('The order or order payment id is missing.'));
         }
-        $objOrderPayment = new OrderPayment((int)Tools::getValue('id_order_payment'));
-        if (!Validate::isLoadedObject($objOrderPayment)) {
-            die(Tools::displayError('The order payment cannot be found within your database.'));
+
+        if ($idOrderPayment > 0) {
+            $orderPayment = new OrderPayment($idOrderPayment);
+
+            if (!Validate::isLoadedObject($orderPayment)) {
+                die(Tools::displayError('The order payment cannot be found.'));
+            }
+        } else {
+            $orderPayment = OrderPayment::getByOrderId($idOrder);
+            if (!$orderPayment || !count($orderPayment)) {
+                die(Tools::displayError('No payment found for this order.'));
+            }
         }
-        $this->generatePDF($objOrderPayment, PDF::TEMPLATE_PAYMENT_RECEIPT);
+
+        $this->generatePDF($orderPayment, PDF::TEMPLATE_PAYMENT_RECEIPT);
     }
+
 
     public function generateDeliverySlipPDFByIdOrder($id_order)
     {

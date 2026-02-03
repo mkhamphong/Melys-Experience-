@@ -125,11 +125,11 @@ class AdminPaymentReceiptsControllerCore extends AdminControllerCore
         parent::postProcess();
     }
 
-    // public function beforeUpdateOptions()
-    // {
-    //     if ((int)Tools::getValue('PS_PAYMENT_RECEIPTS_START_NUMBER') != 0 && (int)Tools::getValue('PS_PAYMENT_RECEIPTS_START_NUMBER') <= Order::getLastPaymentReceiptNumber()) {
-    //         $this->errors[] = $this->l('Invalid receipt number.').Order::getLastPaymentReceiptNumber().')';
-    //     }
-    // }
+    public function beforeUpdateOptions()
+    {
+        if ((int)Tools::getValue('PS_PAYMENT_RECEIPTS_START_NUMBER') != 0 && (int)Tools::getValue('PS_PAYMENT_RECEIPTS_START_NUMBER') <= Order::getLastPaymentNumber()) {
+            $this->errors[] = $this->l('Invalid receipt number.').Order::getLastPaymentNumber().')';
+        }
+    }
 }
 

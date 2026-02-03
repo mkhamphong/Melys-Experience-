@@ -72,7 +72,6 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
         $id_shop = (int)$this->shop->id;
 
         $this->smarty->assign(array(
-           // 'available_in_your_account' => $this->available_in_your_account,
             'shop_address' => $shop_address,
             'shop_fax' => Configuration::get('PS_SHOP_FAX', null, null, $id_shop),
             'shop_phone' => Configuration::get('PS_SHOP_PHONE', null, null, $id_shop),
@@ -122,6 +121,7 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
             'hotel_address' => $formattedHotelAddress,
             'legal_free_text' => $legal_free_text,
         ));
+        
         $tpls = array(
             'style_tab' => $this->smarty->fetch($this->getTemplate('receipt.style-tab')),
             'addresses_tab' => $this->smarty->fetch($this->getTemplate('receipt.addresses-tab')),
