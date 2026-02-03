@@ -29,24 +29,25 @@
  */
 class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
 {
+    public $orderPayment;
     public $order;
-
     /**
-     * @param order $order_invoice
+     * @param OrderPayment $orderPayment
      * @param $smarty
      * @throws PrestaShopException
      */
-    public function __construct(Order $order, $smarty, $bulk_mode = false)
+    public function __construct(OrderPayment $orderPayment, $smarty, $bulk_mode = false)
     {
-        $this->order = $order;
+        $id_order = (int) Tools::getValue('id_order');
+        $this->orderPayment = $orderPayment;
+        $this->order = new Order((int)$id_order);
         $this->smarty = $smarty;
-
         // header informations
-        $this->date = Tools::displayDate($this->order->date_add);
-        $prefix = Configuration::get('PS_PAYMENT_RECEIPTS_PREFIX', Context::getContext()->language->id);
-        $this->title = sprintf(HTMLTemplatePaymentReceipt::l('%1$s%2$06d'), $prefix, (int)$this->order->id);
+        $this->date = Tools::displayDate($this->orderPayment->date_add);
+        $id_lang = Context::getContext()->language->id;
         $this->shop = new Shop((int)$this->order->id_shop);
-
+        $this->title = $this->orderPayment->getPaymentReceiptNumberFormated($id_lang, (int)$this->order->id_shop);
+        
     }
 
     /**
@@ -105,28 +106,15 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
                 }
             }
         }
-        $id_order_payment = (int) Tools::getValue('id_order_payment');
         $customer = new Customer((int)$this->order->id_customer);
-        $paymentList = $this->order->getOrderPayments();
-        
-        if($id_order_payment){
-            $paymentList = array_filter($paymentList, function ($payment) use ($id_order_payment) {
-                if ($id_order_payment) {
-                    return $payment->id == $id_order_payment;
-                }
-                return true;
-            });
-        }
-        foreach ($paymentList as &$payment) {
-            $payment->payment_type = $this->getPaymentType($payment->payment_type);
-        }
+
+        $this->orderPayment->payment_type = $this->getPaymentType($this->orderPayment->payment_type);
 
         $legal_free_text = Configuration::get('PS_PAYMENT_RECEIPTS_LEGAL_FREE_TEXT', (int)Context::getContext()->language->id, null, (int)$this->order->id_shop);
 
         $this->smarty->assign(array(
             'order' => $this->order,
-            'order_slip' => $this->order_slip,
-            'payment_list' => $paymentList,
+            'payment_list' => array($this->orderPayment),
             'delivery_address' => $formatted_delivery_address,
             'invoice_address' => $formatted_invoice_address,
             'addresses' => array('invoice' => $invoice_address, 'delivery' => $delivery_address),
@@ -146,7 +134,7 @@ class HTMLTemplatePaymentReceiptCore extends HTMLTemplate
 
     public function getFilename()
     {
-        return 'payment-receipt-'.sprintf('%06d', $this->order->id).'.pdf';
+        return 'payment-receipt-'.sprintf('%06d', $this->orderPayment->id).'.pdf';
     }  
 
     public function getBulkFilename()

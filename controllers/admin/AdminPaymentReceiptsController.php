@@ -61,7 +61,7 @@ class AdminPaymentReceiptsControllerCore extends AdminControllerCore
                     ),
                     'PS_PAYMENT_RECEIPTS_START_NUMBER' => array(
                         'title' => $this->l('Receipt number'),
-                        'desc' => sprintf($this->l('The next receipt will begin with this number, and then increase with each additional receipt. Set to 0 if you want to keep the current number (which is #%s).'), Order::getLastInvoiceNumber() + 1),
+                        'desc' => sprintf($this->l('The next receipt will begin with this number, and then increase with each additional receipt. Set to 0 if you want to keep the current number (which is #%s).'), Order::getLastPaymentNumber() + 1),
                         'size' => 6,
                         'type' => 'text',
                         'cast' => 'intval'

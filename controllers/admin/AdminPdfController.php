@@ -150,7 +150,6 @@ class AdminPdfControllerCore extends AdminController
 
         $id_supply_order = (int)Tools::getValue('id_supply_order');
         $supply_order = new SupplyOrder($id_supply_order);
-
         if (!Validate::isLoadedObject($supply_order)) {
             die(Tools::displayError('The supply order cannot be found within your database.'));
         }
@@ -160,12 +159,14 @@ class AdminPdfControllerCore extends AdminController
 
     public function processGeneratePaymentReceipt()
     {
-        if (!Tools::isSubmit('id_order')) {
-            die(Tools::displayError('The order ID is missing.'));
-        }elseif(!Validate::isLoadedObject($objOrder = new Order((int)Tools::getValue('id_order')))){
-            die(Tools::displayError('The order cannot be found within your database.'));
+        if (!Tools::isSubmit('id_order_payment')) {
+            die(Tools::displayError('The order payment ID is missing.'));
         }
-        $this->generatePDF($objOrder, PDF::TEMPLATE_PAYMENT_RECEIPT);
+        $objOrderPayment = new OrderPayment((int)Tools::getValue('id_order_payment'));
+        if (!Validate::isLoadedObject($objOrderPayment)) {
+            die(Tools::displayError('The order payment cannot be found within your database.'));
+        }
+        $this->generatePDF($objOrderPayment, PDF::TEMPLATE_PAYMENT_RECEIPT);
     }
 
     public function generateDeliverySlipPDFByIdOrder($id_order)
