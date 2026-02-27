@@ -269,9 +269,14 @@
                                             <input type="hidden" name="id_order" value="{$order->id}" />
                                         </div>
                                         <div class="col-lg-3">
-                                            <button type="submit" name="submitState" class="btn btn-primary">
-                                                {l s='Update status'}
-                                            </button>
+                                            <div class="btn-group">
+                                                <button type="submit" name="submitState" class="btn btn-primary">
+                                                    {l s='Update status'}
+                                                </button>
+                                                <button type="button" id="order_status_disable_info" class="btn btn-default" data-toggle="modal" data-target="#orderStatusDisableReasonModal" title="{l s='Why are some statuses disabled?'}">
+                                                    <i class="icon-info-circle"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </form>
@@ -1302,7 +1307,34 @@
             {/if}
         </div>
     </div>
-
+    {* Css for handling for order disable status modal  *}
+    <style type="text/css">
+        #order-status-disable-reason-body .list-group { margin-bottom: 0;}  
+        #order-status-disable-reason-body .list-group-item { border: 0; padding: 8px 3px;}
+    </style>
+    <div class="modal fade" id="orderStatusDisableReasonModal" tabindex="-1" role="dialog" aria-labelledby="orderStatusDisableReasonModalLabel">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{l s='Close'}"><span aria-hidden="true">&times;</span></button>
+                    <h4 class="modal-title" id="orderStatusDisableReasonModalLabel">{l s='Disabled status conditions'}</h4>
+                </div>
+                <div class="modal-body" id="order-status-disable-reason-body">
+                    <ul class="list-group">
+                        <li class="list-group-item"><strong>{l s='Current status:'}</strong> {l s='The current order status cannot be selected again.'}</li>
+                        <li class="list-group-item"><strong>{l s='Refund status:'}</strong> {l s='Disabled when total paid amount is 0 and no discount is applied.'}</li>
+                        <li class="list-group-item"><strong>{l s='Cancelled status:'}</strong> {l s='Disabled when refunded rooms exist, or discounts are applied, or paid amount is greater than 0.'}</li>
+                        <li class="list-group-item"><strong>{l s='Overbooking Paid:'}</strong> {l s='Disabled when the overbooked booking amount has been fully received and payment is completed.'}</li>
+                        <li class="list-group-item"><strong>{l s='Overbooking Unpaid:'}</strong> {l s='Disabled when the booking is overbooked but no payment has been collected yet.'}</li>
+                        <li class="list-group-item"><strong>{l s='Overbooking Partial Paid:'}</strong> {l s='Disabled when the booking is overbooked and only part of the total amount has been paid.'}</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">{l s='Close'}</button>
+                </div>
+            </div>
+        </div>
+    </div>
     {strip}
         {addJsDefL name=no_rm_avail_txt}{l s='No room available.' js=1}{/addJsDefL}
         {addJsDefL name=no_realloc_rm_avail_txt}{l s='No room available for reallocation.' js=1}{/addJsDefL}
