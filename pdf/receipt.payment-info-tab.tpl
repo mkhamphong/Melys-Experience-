@@ -54,7 +54,7 @@
                             {$payment->transaction_id}
                         </td>
                         <td class="product center">
-                            {displayPrice currency=$order->id_currency price=$payment->amount}
+                            {displayPrice currency=$payment->id_currency price=$payment->amount}
                         </td>
                     </tr>
                 {/foreach}
