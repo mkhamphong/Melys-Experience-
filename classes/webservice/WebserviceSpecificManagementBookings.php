@@ -1187,12 +1187,11 @@ class WebserviceSpecificManagementBookingsCore Extends ObjectModel implements We
                             $objOrderDetail = new OrderDetail($service['id_order_detail']);
                             $objServiceProductOrderDetail = new ServiceProductOrderDetail($service['id_service_product_order_detail']);
                             $quantity = $objServiceProductOrderDetail->quantity;
-                            if ($objOrderDetail->product_price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                                $quantity = $quantity * HotelHelper::getNumberOfDays(
-                                    $objHotelBookingDetail->date_from,
-                                    $objHotelBookingDetail->date_to
-                                );
-                            }
+                            $quantity *= Product::getPriceCalculationApplicableDays(
+                                $objOrderDetail->product_price_calculation_method,
+                                $objHotelBookingDetail->date_from,
+                                $objHotelBookingDetail->date_to
+                            );
 
                             if (isset($this->wsRequestedRoomTypes[$dateRoomJoinKey]['services'][$service['id_product']])) {
                                 $oldPriceTaxExcl = $objServiceProductOrderDetail->total_price_tax_excl;

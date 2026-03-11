@@ -6235,61 +6235,67 @@ class AdminOrdersControllerCore extends AdminController
                         && count($orderServiceProduct['additional_services'])
                     ) {
                         foreach ($orderServiceProduct['additional_services'] as $serviceProduct) {
-                            if ($serviceProduct['price_calculation_method'] == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                                $newNumDays = HotelHelper::getNumberOfDays($new_date_from, $new_date_to);
-                                $objServiceProductOrderDetail = new ServiceProductOrderDetail((int) $serviceProduct['id_service_product_order_detail']);
-                                $unitPriceTaxExcl = $objServiceProductOrderDetail->unit_price_tax_excl;
-                                $unitPriceTaxIncl = $objServiceProductOrderDetail->unit_price_tax_incl;
+                            $newNumDays = Product::getPriceCalculationApplicableDays(
+                                $serviceProduct['price_calculation_method'],
+                                $new_date_from,
+                                $new_date_to
+                            );
+                            $oldNumDays = Product::getPriceCalculationApplicableDays(
+                                $serviceProduct['price_calculation_method'],
+                                $old_date_from,
+                                $old_date_to
+                            );
+                            $objServiceProductOrderDetail = new ServiceProductOrderDetail((int) $serviceProduct['id_service_product_order_detail']);
+                            $unitPriceTaxExcl = $objServiceProductOrderDetail->unit_price_tax_excl;
+                            $unitPriceTaxIncl = $objServiceProductOrderDetail->unit_price_tax_incl;
 
-                                $newTotalPriceTaxExcl = Tools::processPriceRounding(
-                                    ($newNumDays * $unitPriceTaxExcl),
-                                    $objServiceProductOrderDetail->quantity,
-                                    $order->round_type,
-                                    $order->round_mode
-                                );
-                                $newTotalPriceTaxIncl = Tools::processPriceRounding(
-                                    ($newNumDays * $unitPriceTaxIncl),
-                                    $objServiceProductOrderDetail->quantity,
-                                    $order->round_type,
-                                    $order->round_mode
-                                );
+                            $newTotalPriceTaxExcl = Tools::processPriceRounding(
+                                ($newNumDays * $unitPriceTaxExcl),
+                                $objServiceProductOrderDetail->quantity,
+                                $order->round_type,
+                                $order->round_mode
+                            );
+                            $newTotalPriceTaxIncl = Tools::processPriceRounding(
+                                ($newNumDays * $unitPriceTaxIncl),
+                                $objServiceProductOrderDetail->quantity,
+                                $order->round_type,
+                                $order->round_mode
+                            );
 
-                                $order->total_products -= $objServiceProductOrderDetail->total_price_tax_excl;
-                                $order->total_products_wt -= $objServiceProductOrderDetail->total_price_tax_incl;
+                            $order->total_products -= $objServiceProductOrderDetail->total_price_tax_excl;
+                            $order->total_products_wt -= $objServiceProductOrderDetail->total_price_tax_incl;
 
-                                // change order total
-                                $order->total_products += $newTotalPriceTaxExcl;
-                                $order->total_products_wt += $newTotalPriceTaxIncl;
+                            // change order total
+                            $order->total_products += $newTotalPriceTaxExcl;
+                            $order->total_products_wt += $newTotalPriceTaxIncl;
 
-                                $objOrderDetail = new OrderDetail((int) $serviceProduct['id_order_detail']);
-                                $objOrderDetail->total_price_tax_excl -= $objServiceProductOrderDetail->total_price_tax_excl;
-                                $objOrderDetail->total_price_tax_incl -= $objServiceProductOrderDetail->total_price_tax_incl;
+                            $objOrderDetail = new OrderDetail((int) $serviceProduct['id_order_detail']);
+                            $objOrderDetail->total_price_tax_excl -= $objServiceProductOrderDetail->total_price_tax_excl;
+                            $objOrderDetail->total_price_tax_incl -= $objServiceProductOrderDetail->total_price_tax_incl;
 
-                                $objOrderDetail->total_price_tax_excl += $newTotalPriceTaxExcl;
-                                $objOrderDetail->total_price_tax_incl += $newTotalPriceTaxIncl;
+                            $objOrderDetail->total_price_tax_excl += $newTotalPriceTaxExcl;
+                            $objOrderDetail->total_price_tax_incl += $newTotalPriceTaxIncl;
 
-                                $oldNumDays = HotelHelper::getNumberOfDays($old_date_from, $old_date_to);
-                                $oldProductQuantity = $objServiceProductOrderDetail->quantity * $oldNumDays;
-                                $newProductQuantity = $objServiceProductOrderDetail->quantity * $newNumDays;
-                                $objOrderDetail->product_quantity += ($newProductQuantity - $oldProductQuantity);
+                            $oldProductQuantity = $objServiceProductOrderDetail->quantity * $oldNumDays;
+                            $newProductQuantity = $objServiceProductOrderDetail->quantity * $newNumDays;
+                            $objOrderDetail->product_quantity += ($newProductQuantity - $oldProductQuantity);
 
-                                $objOrderDetail->save();
-                                $this->context->cart = new Cart($objServiceProductOrderDetail->id_cart);
-                                $objOrderDetail->updateTaxAmount($order);
+                            $objOrderDetail->save();
+                            $this->context->cart = new Cart($objServiceProductOrderDetail->id_cart);
+                            $objOrderDetail->updateTaxAmount($order);
 
-                                if (isset($order_invoice)) {
-                                    $order_invoice->total_paid_tax_excl -= $objServiceProductOrderDetail->total_price_tax_excl;
-                                    $order_invoice->total_paid_tax_incl -= $objServiceProductOrderDetail->total_price_tax_incl;
+                            if (isset($order_invoice)) {
+                                $order_invoice->total_paid_tax_excl -= $objServiceProductOrderDetail->total_price_tax_excl;
+                                $order_invoice->total_paid_tax_incl -= $objServiceProductOrderDetail->total_price_tax_incl;
 
-                                    $order_invoice->total_paid_tax_excl += (float)$newTotalPriceTaxExcl;
-                                    $order_invoice->total_paid_tax_incl += (float)$newTotalPriceTaxIncl;
-                                }
-                                $objServiceProductOrderDetail->unit_price_tax_excl = $unitPriceTaxExcl;
-                                $objServiceProductOrderDetail->unit_price_tax_incl = $unitPriceTaxIncl;
-                                $objServiceProductOrderDetail->total_price_tax_excl = $newTotalPriceTaxExcl;
-                                $objServiceProductOrderDetail->total_price_tax_incl = $newTotalPriceTaxIncl;
-                                $objServiceProductOrderDetail->save();
+                                $order_invoice->total_paid_tax_excl += (float)$newTotalPriceTaxExcl;
+                                $order_invoice->total_paid_tax_incl += (float)$newTotalPriceTaxIncl;
                             }
+                            $objServiceProductOrderDetail->unit_price_tax_excl = $unitPriceTaxExcl;
+                            $objServiceProductOrderDetail->unit_price_tax_incl = $unitPriceTaxIncl;
+                            $objServiceProductOrderDetail->total_price_tax_excl = $newTotalPriceTaxExcl;
+                            $objServiceProductOrderDetail->total_price_tax_incl = $newTotalPriceTaxIncl;
+                            $objServiceProductOrderDetail->save();
                         }
                     }
                 }
@@ -7643,13 +7649,11 @@ class AdminOrdersControllerCore extends AdminController
                         $objServiceProductOrderDetail->quantity = $quantity;
                         $objServiceProductOrderDetail->unit_price_tax_excl = $unitPrice;
                         $objServiceProductOrderDetail->unit_price_tax_incl = $unitPrice * $oldTaxMultiplier;
-                        $numDays = 1;
-                        if ($objOrderDetail->product_price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                            $numDays = HotelHelper::getNumberOfDays(
-                                $objHotelBookingDetail->date_from,
-                                $objHotelBookingDetail->date_to
-                            );
-                        }
+                        $numDays = Product::getPriceCalculationApplicableDays(
+                            $objOrderDetail->product_price_calculation_method,
+                            $objHotelBookingDetail->date_from,
+                            $objHotelBookingDetail->date_to
+                        );
                         $objServiceProductOrderDetail->total_price_tax_excl = Tools::processPriceRounding(
                             ($objServiceProductOrderDetail->unit_price_tax_excl * $numDays),
                             $quantity,
@@ -7667,15 +7671,7 @@ class AdminOrdersControllerCore extends AdminController
                             $priceDiffTaxExcl = $objServiceProductOrderDetail->total_price_tax_excl - $oldTotalPriceTaxExcl;
                             $priceDiffTaxIncl = $objServiceProductOrderDetail->total_price_tax_incl - $oldTotalPriceTaxIncl;
 
-                            if ($objOrderDetail->product_price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                                $numDays = HotelHelper::getNumberOfDays(
-                                    $objHotelBookingDetail->date_from,
-                                    $objHotelBookingDetail->date_to
-                                );
-                                $quantityDiff = ($objServiceProductOrderDetail->quantity - $oldQuantity)*$numDays;
-                            } else {
-                                $quantityDiff = $objServiceProductOrderDetail->quantity - $oldQuantity;
-                            }
+                            $quantityDiff = ($objServiceProductOrderDetail->quantity - $oldQuantity) * $numDays;
 
                             $objOrderDetail->product_quantity += $quantityDiff;
                             $objOrderDetail->total_price_tax_excl += $priceDiffTaxExcl;
@@ -8358,13 +8354,12 @@ class AdminOrdersControllerCore extends AdminController
 
                 if ($res &= $objServiceProductOrderDetail->delete()) {
                     $order = new Order($objServiceProductOrderDetail->id_order);
-                    if ($objOrderDetail->product_price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                        $numDays = HotelHelper::getNumberOfDays(
-                            $objHotelBookingDetail->date_from,
-                            $objHotelBookingDetail->date_to
-                        );
-                        $quantity = $quantity * $numDays;
-                    }
+                    $numDays = Product::getPriceCalculationApplicableDays(
+                        $objOrderDetail->product_price_calculation_method,
+                        $objHotelBookingDetail->date_from,
+                        $objHotelBookingDetail->date_to
+                    );
+                    $quantity = $quantity * $numDays;
                     if ($quantity >= $objOrderDetail->product_quantity) {
                         $objOrderDetail->delete();
                     } else {
