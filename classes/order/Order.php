@@ -47,9 +47,6 @@ class OrderCore extends ObjectModel
     const ORDER_COMPLETE_CANCELLATION_OR_REFUND_REQUEST_FLAG = 3;
 
 
-    const SERVICE_PRODUCT_CONTEXT_ROOM_LINKED = 1;
-    const SERVICE_PRODUCT_CONTEXT_NON_ROOM    = 2;
-
     /** @var int Delivery address id */
     public $id_address_delivery;
 
