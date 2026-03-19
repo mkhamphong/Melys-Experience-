@@ -45,3 +45,19 @@
 @keyframes rotate {
     0% {transform: rotate(0deg);}
     100% {transform: rotate(360deg);}}
+
+p.payment_module a#wkPaypalBtn {
+    background: url(../../img/paypal-payment-icon.png) 15px 8px no-repeat #fbfbfb;
+}
+
+.pp-btn-block {
+    text-align: center;
+    padding: 20px 0;
+    background: #fbfbfb;
+    border-radius: 3px;
+    border: 1px solid #d6d4d4;
+}
+
+#paypal-button-container{
+    padding: 0px 15px;
+}
