@@ -390,7 +390,7 @@ class OrderDetailCore extends ObjectModel
         /**
          * Calculate tax rule groups for the service product based on each associated room type.
          */
-        if (!$this->is_booking_product && $this->selling_preference_type == Product::SELLING_PREFERENCE_WITH_ROOM_TYPE) {
+        if (!$this->is_booking_product && Product::isSellableWithRoomType($this->selling_preference_type)) {
             if ($this->product_auto_add && $this->product_price_addition_type == Product::PRICE_ADDITION_TYPE_WITH_ROOM) {
                 return true;
             }
@@ -450,12 +450,11 @@ class OrderDetailCore extends ObjectModel
                         $taxGroupInfo['id_room_type'],
                 )) {
                     $serviceProductData = array_shift($serviceProductData);
-                    $numDays = 1;
-                    if ((Product::PRICE_CALCULATION_METHOD_PER_DAY == $this->product_price_calculation_method)
-                        && (!$numDays = HotelHelper::getNumberOfDays($serviceProductData['date_from'], $serviceProductData['date_to']))
-                    ) {
-                        $numDays = 1;
-                    }
+                    $numDays = Product::getPriceCalculationApplicableDays(
+                        $this->product_price_calculation_method,
+                        $serviceProductData['date_from'],
+                        $serviceProductData['date_to']
+                    );
 
                     $unit_price_tax_excl = array_reduce($serviceProductData['additional_services'], function ($unitPriceTaxExcl, $item) {
                         return $unitPriceTaxExcl + (isset($item['unit_price_tax_excl']) ? $item['unit_price_tax_excl'] : 0);
@@ -488,12 +487,11 @@ class OrderDetailCore extends ObjectModel
 
                     $serviceProductData = array_shift($serviceProductData);
 
-                    $numDays = 1;
-                    if ((Product::PRICE_CALCULATION_METHOD_PER_DAY == $this->product_price_calculation_method)
-                        && (!$numDays = HotelHelper::getNumberOfDays($serviceProductData['date_from'], $serviceProductData['date_to']))
-                    ) {
-                        $numDays = 1;
-                    }
+                    $numDays = Product::getPriceCalculationApplicableDays(
+                        $this->product_price_calculation_method,
+                        $serviceProductData['date_from'],
+                        $serviceProductData['date_to']
+                    );
 
                     $quantity = $quantity * $numDays;
                 }

@@ -58,10 +58,10 @@ class ServiceProductCartDetail extends ObjectModel
         if ($idProduct) {
             $sql .= ' AND `id_product` = '.(int)$idProduct;
         }
-        if ($idHotel) {
+        if ($idHotel !== false && $idHotel !== null) {
             $sql .= ' AND `id_hotel` = '.(int)$idHotel;
         }
-        if ($idHtlCartData) {
+        if ($idHtlCartData !== false && $idHtlCartData !== null) {
             $sql .= ' AND `htl_cart_booking_id` = '.(int)$idHtlCartData;
         }
         if ($idProductOption) {
@@ -89,11 +89,13 @@ class ServiceProductCartDetail extends ObjectModel
                     $objServiceProductCartDetail = new ServiceProductCartDetail($product['id_service_product_cart_detail'])
                 )) {
                     $updateQty = $product['quantity'];
-                    if (Product::getProductPriceCalculation($product['id_product']) == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                        $objHotelCartBookingData = new HotelCartBookingData($htlCartBookingId);
-                        $numdays = HotelHelper::getNumberOfDays($objHotelCartBookingData->date_from, $objHotelCartBookingData->date_to);
-                        $updateQty *= $numdays;
-                    }
+                    $objHotelCartBookingData = new HotelCartBookingData($htlCartBookingId);
+                    $numdays = Product::getPriceCalculationApplicableDays(
+                        Product::getProductPriceCalculation($product['id_product']),
+                        $objHotelCartBookingData->date_from,
+                        $objHotelCartBookingData->date_to
+                    );
+                    $updateQty *= $numdays;
                     if ($objServiceProductCartDetail->delete()) {
                         $objCart = new Cart($product['id_cart']);
                         if (isset(Context::getContext()->controller->controller_type)) {
@@ -247,13 +249,11 @@ class ServiceProductCartDetail extends ObjectModel
                             $product['htl_cart_booking_id']
                         );
                     } else {
-                        $numDays = 1;
-                        // If price type is per day but the dates are not valid.
-                        if (($objProduct->price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY)
-                            && (!$numDays = HotelHelper::getNumberOfDays($product['date_from'], $product['date_to']))
-                        ) {
-                            $numDays = 1;
-                        }
+                        $numDays = Product::getPriceCalculationApplicableDays(
+                            $objProduct->price_calculation_method,
+                            $product['date_from'],
+                            $product['date_to']
+                        );
 
                         $priceTaxIncl = Product::getServiceProductPrice(
                             $objProduct->id,
@@ -348,7 +348,7 @@ class ServiceProductCartDetail extends ObjectModel
                             $productInfo['id_room'] = 0;
                         }
 
-                        if ($detailedInfo) {
+                        if ($detailedInfo && $product['id_hotel']) {
                             $objHotelBranchInformation = new HotelBranchInformation();
                             $hotelInfo = $objHotelBranchInformation->hotelBranchesInfo($language->id, 2, 1, $product['id_hotel']);
                             $hotelInfo['location'] = $hotelInfo['hotel_name'].', '.$hotelInfo['city'].
@@ -455,14 +455,13 @@ class ServiceProductCartDetail extends ObjectModel
         }
 
         if ($objServiceProductCartDetail->save()) {
-            if ($objProduct->price_calculation_method == Product::PRICE_CALCULATION_METHOD_PER_DAY) {
-                if (Validate::isLoadedObject($objHotelCartBooking = new HotelCartBookingData($idHtlCartData))) {
-                    $numDays = HotelHelper::getNumberOfDays(
-                        $objHotelCartBooking->date_from,
-                        $objHotelCartBooking->date_to
-                    );
-                    $quantity = $objServiceProductCartDetail->quantity * $numDays;
-                }
+            if (Validate::isLoadedObject($objHotelCartBooking = new HotelCartBookingData($idHtlCartData))) {
+                $numDays = Product::getPriceCalculationApplicableDays(
+                    $objProduct->price_calculation_method,
+                    $objHotelCartBooking->date_from,
+                    $objHotelCartBooking->date_to
+                );
+                $quantity = $objServiceProductCartDetail->quantity * $numDays;
             }
 
             $objCart = new Cart($idCart);
