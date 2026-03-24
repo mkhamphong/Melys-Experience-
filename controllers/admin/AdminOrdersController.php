@@ -499,6 +499,16 @@ class AdminOrdersControllerCore extends AdminController
                     );
                 }
 
+                if (HotelBookingDetail::getIdHotelByIdOrder($order->id, false) && !$this->lite_display) {
+                    $this->toolbar_btn['booking_voucher'] = array(
+                        'short' => $this->l('Booking Voucher'),
+                        'href' => $this->context->link->getAdminLink('AdminPdf').'&submitAction=generateBookingVoucherPDF&id_order='.$order->id,
+                        'desc' => $this->l('View booking voucher'),
+                        'class' => 'icon-file-text',
+                        'target' => true,
+                    );
+                }
+
                 $this->toolbar_btn['print'] = array(
                     'short' => $this->l('Print'),
                     'href' => 'javascript:window.print()',
