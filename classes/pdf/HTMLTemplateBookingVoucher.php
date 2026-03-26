@@ -24,9 +24,6 @@
  * International Registered Trademark & Property of PrestaShop SA
  */
 
-/**
- * @since 1.5
- */
 class HTMLTemplateBookingVoucherCore extends HTMLTemplate
 {
     public $order;
@@ -199,7 +196,6 @@ class HTMLTemplateBookingVoucherCore extends HTMLTemplate
                 $guest['address'] = AddressFormat::generateAddress($address, array(), '<br />', ' ');
             }
         }
-
         return $guest;
     }
 

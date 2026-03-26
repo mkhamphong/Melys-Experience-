@@ -152,9 +152,9 @@
         </tr>
     </tbody>
 </table>
-
 <table width="100%" cellpadding="0" cellspacing="0">
     <tr>
+        <td height="12"></td>
         <td height="12"></td>
     </tr>
 </table>
@@ -228,11 +228,17 @@
         {else}
             <tr>
                 <td class="white" colspan="4">{l s='No extra services added to this booking.' pdf='true'}</td>
+                <td class="white" colspan="4">{l s='No extra services added to this booking.' pdf='true'}</td>
             </tr>
         {/if}
     </tbody>
 </table>
 
+<table width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td height="12"></td>
+    </tr>
+</table>
 <table width="100%" cellpadding="0" cellspacing="0">
     <tr>
         <td height="12"></td>
@@ -278,6 +284,11 @@
     </tbody>
 </table>
 
+<table class="bordered-table" width="100%" cellpadding="0" cellspacing="0">
+    <tr>
+        <td height="12"></td>
+    </tr>
+</table>
 <table class="bordered-table" width="100%" cellpadding="0" cellspacing="0">
     <tr>
         <td height="12"></td>
@@ -436,9 +447,14 @@
         </tr>
     </tbody>
 </table>
+    </tbody>
+</table>
 
 {if isset($HOOK_DISPLAY_PDF) && $HOOK_DISPLAY_PDF}
     <table width="100%" cellpadding="0" cellspacing="0">
+        <tr>
+            <td height="10"></td>
+        </tr>
         <tr>
             <td height="10"></td>
         </tr>
